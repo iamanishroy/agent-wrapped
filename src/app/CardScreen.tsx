@@ -16,6 +16,7 @@ export function CardScreen({ bootstrap }: { bootstrap: PreviewBootstrap }) {
   const [theme, setTheme] = useState(bootstrap.theme);
   const [reveal, setReveal] = useState(() => !window.matchMedia(reducedMotion).matches);
   const [orientation, setOrientation] = useState<CardOrientation>("vertical");
+  const [exporting, setExporting] = useState(false);
   const card = useRef<HTMLElement>(null);
   const [toast, setToast] = useState("");
   const toastTimer = useRef<number>(0);
@@ -151,6 +152,8 @@ export function CardScreen({ bootstrap }: { bootstrap: PreviewBootstrap }) {
               <button
                 className="card-screen__layout"
                 type="button"
+                // The filename and the image must come from the same layout.
+                disabled={exporting}
                 aria-label={`Switch to ${otherOrientation} card`}
                 title={`Switch to ${otherOrientation} card`}
                 onClick={() => setOrientation(otherOrientation)}
@@ -205,6 +208,8 @@ export function CardScreen({ bootstrap }: { bootstrap: PreviewBootstrap }) {
                 model={model}
                 orientation={orientation}
                 card={card}
+                busy={exporting}
+                setBusy={setExporting}
                 showToast={showToast}
               />
             </>

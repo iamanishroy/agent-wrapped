@@ -11,14 +11,18 @@ export function CardExport({
   model,
   orientation,
   card,
+  busy,
+  setBusy,
   showToast,
 }: {
   model: CardModel;
   orientation: CardOrientation;
   card: RefObject<HTMLElement | null>;
+  /** True while an image is being prepared. The screen owns it to hold the layout still. */
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
   showToast: (message: string, persistent?: boolean) => void;
 }) {
-  const [busy, setBusy] = useState(false);
   const [draftBlocked, setDraftBlocked] = useState(false);
   const [shareHelp, setShareHelp] = useState(
     "Copies your sticker so you can paste it into the draft.",

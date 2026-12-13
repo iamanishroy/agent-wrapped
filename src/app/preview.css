@@ -246,6 +246,12 @@ body:has(.card-screen) {
   stroke: none;
 }
 
+/* Held still while an image is being prepared. */
+.card-screen__layout:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .card-screen__replay span {
   grid-area: 1 / 1;
 }
@@ -260,7 +266,7 @@ body:has(.card-screen) {
     sans-serif;
 }
 
-.card-screen__layout:hover,
+.card-screen__layout:hover:not(:disabled),
 .card-screen__replay:hover {
   color: var(--accent-text);
 }

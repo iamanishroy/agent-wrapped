@@ -990,4 +990,48 @@ test.describe("horizontal card", () => {
       });
     });
   }
+
+  for (const [start, other] of [
+    ["vertical", "horizontal"],
+    ["horizontal", "vertical"],
+  ]) {
+    test(`keeps the ${start} layout until its PNG download finishes`, async ({ page }) => {
+      await withPreview(nightOwlArgs(), async (url) => {
+        await page.goto(url);
+        if (start === "horizontal") {
+          await page.getByRole("button", { name: "Switch to horizontal card" }).click();
+        }
+        const card = page.locator("[data-card]");
+        await expect(card).toHaveAttribute("data-orientation", start);
+        // Hold the export at its font wait, so the layout switch can be tried mid-export.
+        await page.evaluate(() => {
+          const ready = document.fonts.ready;
+          const held = new Promise((resolve) => {
+            window.releaseFonts = resolve;
+          });
+          Object.defineProperty(document.fonts, "ready", { get: () => held.then(() => ready) });
+        });
+
+        const layoutSwitch = page.getByRole("button", { name: `Switch to ${other} card` });
+        const downloading = page.waitForEvent("download");
+        await page.getByRole("button", { name: "Download PNG", exact: true }).click();
+        await expect(page.getByRole("status")).toHaveText("Preparing image…");
+        await expect(layoutSwitch).toBeDisabled();
+        await layoutSwitch.click({ force: true });
+        await expect(card).toHaveAttribute("data-orientation", start);
+
+        await page.evaluate(() => window.releaseFonts());
+        const download = await downloading;
+        const png = PNG.sync.read(await readFile(await download.path()));
+        const named = download.suggestedFilename().endsWith("-horizontal.png")
+          ? "horizontal"
+          : "vertical";
+        expect(named).toBe(start);
+        expect([png.width, png.height]).toEqual(
+          named === "horizontal" ? [1860, 1020] : [1020, 1860],
+        );
+        await expect(layoutSwitch).toBeEnabled();
+      });
+    });
+  }
 });
